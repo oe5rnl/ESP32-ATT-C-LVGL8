@@ -49,3 +49,6 @@ Schaltung/att_135/att-backups/
 Schaltung/att_135/.history/
 
 
+
+# Python virtualenv
+venv/
