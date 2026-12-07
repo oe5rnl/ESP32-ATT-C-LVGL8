@@ -112,20 +112,26 @@ es wird **kein GPIO** aktiviert und das Display zeigt „NOT IMPLEMENTED".
 
 ### Attenuator-Typ einstellen (J5 „ATT-Select")
 
-Der Typ wird mit den zwei Widerständen **R10** (nach 3,3 V) und **R11** (nach GND)
+Der Typ wird mit den Widerständen **R10** (nach 3,3 V) und **R11** (nach GND)
 eingestellt. Es gibt genau vier Anordnungen:
 
 | Attenuator | R10 | R11 | Spannung am ADC |
 |------------|-----|-----|----------------:|
-| RS-141 dB | 15k | **0 Ω** (oder Jumper J5 1–3) | 0 V |
-| RS-135 dB | **0 Ω** (oder Jumper J5 2–4) | 15k | 3,3 V |
+| RS-141 dB | nicht nötig | **0 Ω** (oder Jumper J5 1–3) | 0 V |
+| RS-135 dB | **0 Ω** (oder Jumper J5 2–4) | nicht nötig | 3,3 V |
 | 26.5 GHz | 15k | **10k** | 1,32 V |
 | Typ B | **10k** | 15k | 1,98 V |
 
 <img src="docs/jumper_j5.svg" alt="R10, R11 und Jumper an J5 je Abschwächertyp" width="100%" />
 
 - **0 Ω oder Jumper:** Ein Jumper an J5 wirkt wie ein 0-Ω-Widerstand: 1–3 überbrückt
-  R11, 2–4 überbrückt R10. Der überbrückte Widerstand darf bestückt bleiben.
+  R11, 2–4 überbrückt R10.
+- **Widerstände an J5 (26.5 GHz und Typ B):** Die Widerstände können gleichwertig an
+  J5 statt auf der Platine angelötet werden: der Wert für R10 an die Pins 2–4, der
+  Wert für R11 an die Pins 1–3. Der Platz R10 bzw. R11 muss dann leer sein, sonst
+  liegen beide Widerstände parallel und die Spannung stimmt nicht.
+- **„Nicht nötig":** Der Widerstand kann unbestückt bleiben. Ein vorhandener 15k
+  (Auslieferungszustand) stört nicht und darf bleiben.
 - **Auslieferungszustand** (Stückliste V1.1): R10 = R11 = 15k. Ohne Jumper zeigt das
   Display „NOT IMPLEMENTED" (1,65 V).
 - Die Pin-Nummern von J5 gelten für die Platine V1.1.
