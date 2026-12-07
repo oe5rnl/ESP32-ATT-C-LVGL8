@@ -29,6 +29,8 @@ aufgerufen. Details siehe [install/README.md](install/README.md).
 > per [install/export.sh](install/export.sh) erzeugt (baut ESP32 + Pico und legt
 > `firmware-merged.bin` sowie `firmware.uf2` in `install/firmware/` ab).
 
+Selbst kompilieren: siehe [Neuen Rechner einrichten](#neuen-rechner-einrichten).
+
 ---
 
 ## Systemübersicht
@@ -42,6 +44,20 @@ steuern gemeinsam die Attenuator-Relais.
 Der am häufigsten Abzutreffende Attenuatos ist die 135dB Variante.  
 Siehe dazu zur Verkabelung ATT_135db.md  
 Test der EinzelRelais mit dem Testmenü am Display und auf der Webseite.
+
+Das ESP-Display wird mit dem mitgeliefertem Kabel an die Controllerplatine über den   
+J4 ESP-Display angeschlossen. Von links nach rechts (wie Bild oben):
+
+| Signal | Farbe |
+| --- | --- |
+| GND | sw |
+| RX | ge |
+| TX | bl |
+| +5V | rt |
+
+
+<b>Achtung:</b> 
+Bie Pin Beschriftung am J6 Pico-Display ist um eins verschoben!
 
 ### ESP32 — Touch-Controller
 
@@ -90,38 +106,33 @@ Quelle: [pico/src/Attenuator.cpp](pico/src/Attenuator.cpp),
 | 2.4 V ≤ v ≤ 3.3 V | RS-135 dB |
 | außerhalb aller Fenster | **NOT IMPLEMENTED** — kein Attenuator, kein GPIO wird gesetzt |
 
-> **Hinweis:** Die alten READMEs und der Kommentar in
-> [pico/src/att_types.h](pico/src/att_types.h) nennen eine andere Zuordnung
-> (0.0–0.8 V → 26.5 GHz usw.). Diese stimmt **nicht** mit dem aktuellen Code
-> überein. Ungültige Spannungen (Lücken 0.7–0.9 / 1.5–1.7 / 2.3–2.4 V sowie alles
-> außerhalb) liefern `getAttenuator()` = `-1`; `create_attenuator()` gibt dann
-> `nullptr` zurück, es wird **kein GPIO** aktiviert und das Display zeigt
-> „NOT IMPLEMENTED".
+Ungültige Spannungen (Lücken 0.7–0.9 / 1.5–1.7 / 2.3–2.4 V sowie alles außerhalb)
+liefern `getAttenuator()` = `-1`; `create_attenuator()` gibt dann `nullptr` zurück,
+es wird **kein GPIO** aktiviert und das Display zeigt „NOT IMPLEMENTED".
 
-### Widerstände für den Spannungsteiler
+### Attenuator-Typ einstellen (J5 „ATT-Select")
 
-R10 nach 3,3 V, R11 nach GND (an Pico ADC):
+Der Typ wird mit den zwei Widerständen **R10** (nach 3,3 V) und **R11** (nach GND)
+eingestellt. Es gibt genau vier Anordnungen:
 
-```
- 3,3V
-  |
- R10
-  |---- Pico ADC (GP26)
-  |
- R11
-  |
- GND
-```
+| Attenuator | R10 | R11 | Spannung am ADC |
+|------------|-----|-----|----------------:|
+| RS-141 dB | 15k | **0 Ω** (oder Jumper J5 1–3) | 0 V |
+| RS-135 dB | **0 Ω** (oder Jumper J5 2–4) | 15k | 3,3 V |
+| 26.5 GHz | 15k | **10k** | 1,32 V |
+| Typ B | **10k** | 15k | 1,98 V |
 
-| Attenuator | R10 | R11 |
-|------------|-----|-----|
-| 26.5 GHz | offen | offen |
-| RS-141 dB | 3k3 | 4k7 |
-| Typ B | 4k7 | 3k3 |
-| RS-135 dB | 0 Ohm | offen |
+<img src="docs/jumper_j5.svg" alt="R10, R11 und Jumper an J5 je Abschwächertyp" width="100%" />
 
-> **ACHTUNG:** Niemals zwei 0-Ohm-Widerstände einbauen — das kurzschließt den
-> 3,3-V-Ausgang des Pico.
+- **0 Ω oder Jumper:** Ein Jumper an J5 wirkt wie ein 0-Ω-Widerstand: 1–3 überbrückt
+  R11, 2–4 überbrückt R10. Der überbrückte Widerstand darf bestückt bleiben.
+- **Auslieferungszustand** (Stückliste V1.1): R10 = R11 = 15k. Ohne Jumper zeigt das
+  Display „NOT IMPLEMENTED" (1,65 V).
+- Die Pin-Nummern von J5 gelten für die Platine V1.1.
+
+> **ACHTUNG, Kurzschluss:** Niemals R10 **und** R11 mit 0 Ω bestücken, niemals beide
+> Jumper gleichzeitig stecken und niemals einen Jumper auf 3–4 stecken. Das schließt
+> den 3,3-V-Ausgang des Pico kurz.
 >
 > **ACHTUNG:** Vor dem Verbinden des Attenuators mit der Steuerplatine am Display
 > prüfen, ob der gewünschte Attenuator angezeigt wird. Wird `ATTENUATOR_26_5GHz`
@@ -246,70 +257,127 @@ Nach dem Start erreichbar unter:
 
 ---
 
-## Quick Start
+## Neuen Rechner einrichten
 
-### ESP32 flashen
-```bash
-cd esp32
-./upload.sh
-# oder manuell:
-~/.platformio/penv/bin/pio run -t upload
-~/.platformio/penv/bin/pio device monitor
-# CYD2USB-Variante (ST7789):
-~/.platformio/penv/bin/pio run -e cyd2usb -t upload
-```
+Nur nötig, wenn die Firmware **selbst kompiliert** werden soll. Zum reinen
+Installieren der fertigen Firmware genügt der Ordner [install/](install/README.md).
 
-### Pico flashen
-```bash
-cd pico
-./upload_main.sh
-# oder manuell:
-~/.platformio/penv/bin/pio run -t upload
-~/.platformio/penv/bin/pio device monitor
-```
+Gebraucht werden **Git** und **PlatformIO**. Compiler, Frameworks, Bibliotheken
+und Flash-Programme lädt PlatformIO beim ersten Build selbst herunter
+(Internetverbindung nötig, der erste Build dauert daher deutlich länger).
+Die Versionen sind in den `platformio.ini`-Dateien fixiert. Bitte nicht ohne Test
+anheben: Mit der ESP32-Plattform 9.0.0 kompiliert das Projekt nicht.
 
-> **Tipp:** Falls `pio: command not found` erscheint, den vollen Pfad
-> `~/.platformio/penv/bin/pio` verwenden oder PlatformIO global installieren.
+### Linux (Ubuntu, Linux Mint, Debian)
 
-**Voraussetzungen:** [PlatformIO](https://platformio.org/) (CLI oder VS-Code-Extension).
-
-### Tools einrichten
-
-1. **Repository holen**
+1. **Tools installieren**
    ```bash
-   git clone <REPO-URL>
-   cd ESP32-ATT-C-LVGL8
+   sudo apt update
+   sudo apt install git curl python3-venv pipx
+   pipx install platformio
+   pipx ensurepath
    ```
 
-2. **PlatformIO installieren** — eine der beiden Varianten:
-   - **VS Code + Extension (empfohlen):** [VS Code](https://code.visualstudio.com/)
-     installieren, dann die Extension **PlatformIO IDE** hinzufügen. Build/Upload
-     erfolgen über die PlatformIO-Toolbar.
-   - **CLI (Kommandozeile):**
-     ```bash
-     python3 -m pip install --user platformio
-     # oder das offizielle Installskript:
-     # curl -fsSL https://raw.githubusercontent.com/platformio/platformio-core-installer/master/get-platformio.py | python3
-     ```
-     Danach steht `pio` unter `~/.platformio/penv/bin/pio` zur Verfügung
-     (ggf. in den `PATH` aufnehmen).
-
-3. **Toolchains & Bibliotheken** — werden beim ersten `pio run` automatisch
-   geladen (Platforms `espressif32` und `raspberrypi`, Frameworks und alle
-   `lib_deps` aus den jeweiligen [platformio.ini](esp32/platformio.ini)).
-   Eine manuelle Installation ist nicht nötig.
-
-4. **Serielle Rechte (Linux):** Für Upload/Monitor den eigenen Benutzer zur
-   Gruppe `dialout` hinzufügen und neu anmelden:
+2. **Zugriff auf die USB-Ports erlauben**
    ```bash
    sudo usermod -aG dialout $USER
+   curl -fsSL https://raw.githubusercontent.com/platformio/platformio-core/develop/platformio/assets/system/99-platformio-udev.rules | sudo tee /etc/udev/rules.d/99-platformio-udev.rules
+   sudo udevadm control --reload-rules
+   sudo udevadm trigger
    ```
 
-5. **WLAN-Zugangsdaten (optional):** Nur nötig, wenn die Client-Zugangsdaten
-   bereits beim Kompilieren fest hinterlegt werden sollen — siehe Abschnitt
-   „WiFi-Credentials einstellen". Ohne diese Datei ist der Access Point trotzdem
-   erreichbar; die Client-Anbindung lässt sich zur Laufzeit über WebGUI/Display
-   setzen.
+3. **Ab- und wieder anmelden**, damit `pio` gefunden wird und die Gruppe
+   `dialout` gilt. Danach prüfen:
+   ```bash
+   pio --version
+   id -nG          # muss "dialout" enthalten
+   ```
+
+### Windows
+
+1. [Git](https://git-scm.com/download/win) und
+   [VS Code](https://code.visualstudio.com/) installieren.
+2. In VS Code die Extension **PlatformIO IDE** installieren und VS Code neu starten.
+3. Wird das Display nicht als COM-Port erkannt, den Treiber für den
+   USB-Seriell-Chip installieren (CH340 bzw. CP210x).
+
+Die `pio`-Befehle unten im **PlatformIO-Terminal** von VS Code ausführen. Die
+`.sh`-Skripte sind nur für Linux. VS Code mit dieser Extension geht auch unter
+Linux anstelle von `pipx`; die Skripte finden beide Varianten.
+
+### Projekt holen und Build testen
+
+```bash
+git clone <REPO-URL>
+cd ESP32-ATT-C-LVGL8
+pio run -d pico -e pico
+pio run -d esp32 -e cyd
+```
+
+Beide Builds müssen mit `SUCCESS` enden. Ein Board ist dafür nicht nötig.
+
+WLAN-Zugangsdaten müssen nicht eingetragen werden, siehe
+[WiFi-Credentials einstellen](#wifi-credentials-einstellen).
+
+---
+
+## Kompilieren und flashen
+
+Alle Befehle im Hauptverzeichnis des Projekts ausführen.
+
+### ESP32-Display
+
+Display per USB anstecken, dann:
+
+```bash
+./esp32/upload.sh                     # Standard-CYD (ILI9341)
+./esp32/upload.sh cyd2usb             # CYD2USB (ST7789)
+./esp32/upload.sh cyd /dev/ttyUSB1    # Port fest vorgeben (mehrere Geräte)
+```
+
+Ohne Skript (auch Windows):
+
+```bash
+pio run -d esp32 -e cyd -t upload
+```
+
+Gespeicherte Einstellungen (WLAN, Presets, Set-Modus) bleiben dabei erhalten.
+Das Flashen über `install/flash-esp32` löscht sie dagegen.
+
+### Pico
+
+```bash
+./pico/upload_main.sh
+```
+
+Das Skript kompiliert und wartet dann, bis der Pico im BOOTSEL-Modus angesteckt
+ist (**BOOTSEL** halten, USB anstecken, loslassen → Laufwerk `RPI-RP2`).
+
+Ohne Skript (auch Windows): kompilieren und danach
+`pico/.pio/build/pico/firmware.uf2` auf das Laufwerk `RPI-RP2` kopieren.
+
+```bash
+pio run -d pico -e pico
+```
+
+> **Hinweis:** `RPI_PICO-20260406-v1.28.0.uf2` im Hauptverzeichnis ist MicroPython
+> und **nicht** die Firmware dieses Projekts.
+
+### Serieller Monitor
+
+```bash
+pio device list
+pio device monitor -b 115200 -p /dev/ttyUSB0
+```
+
+### Wenn etwas nicht klappt
+
+| Problem | Lösung |
+|---------|--------|
+| `pio: command not found` | `pipx ensurepath` ausführen, neu anmelden |
+| `Permission denied: /dev/ttyUSB0` | Gruppe `dialout` (Schritt 2), neu anmelden |
+| Kein `/dev/ttyUSB*` trotz Anstecken | Anderes USB-Kabel probieren (manche Kabel können nur laden). Unter Ubuntu kann `brltty` den CH340 blockieren; wer keine Braillezeile nutzt: `sudo apt remove brltty` |
+| Falscher Port gewählt | Port mit `pio device list` suchen und dem Skript mitgeben |
 
 ---
 
@@ -375,7 +443,8 @@ Kommunikation zwischen den Cores über FreeRTOS-Queue (`xQueueSend` / `xQueueRec
 ```
 ESP32-ATT-C-LVGL8/
 ├── shared/
-│   └── version.h               # Versionsnummern ESP32 + Pico (0.51)
+│   ├── version.h               # Versionsnummern ESP32 + Pico (0.51)
+│   └── find_pio.sh             # Sucht PlatformIO (für die Upload-Skripte)
 ├── esp32/
 │   ├── platformio.ini          # PlatformIO + TFT_eSPI Build-Flags
 │   ├── lv_conf.h               # LVGL-8-Konfiguration
@@ -427,7 +496,7 @@ entstehen.
 
 Insbesondere kann eine falsche Attenuator-Erkennung oder fehlerhafte Verdrahtung
 zur Zerstörung der Relais oder des angeschlossenen Dämpfungsglieds führen (siehe
-Warnhinweise im Abschnitt „Widerstände für den Spannungsteiler"). Vor dem
+Warnhinweise im Abschnitt „Attenuator-Typ einstellen"). Vor dem
 Anschluss stets prüfen, ob der korrekte Attenuator angezeigt wird.
 
 ## Basiert auf

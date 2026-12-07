@@ -10,9 +10,9 @@ set -e
 ENV=pico
 MOUNT="/media/$USER/RPI-RP2"
 UF2=".pio/build/${ENV}/firmware.uf2"
-PIO="$HOME/.platformio/penv/bin/pio"
 
 cd "$(dirname "$0")"
+source ../shared/find_pio.sh
 
 echo "🔨 Building '${ENV}' (main.cpp)..."
 "$PIO" run -e "$ENV"

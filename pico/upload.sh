@@ -3,9 +3,11 @@
 # Verwendung: ./upload.sh
 
 set -e
+cd "$(dirname "$0")"
+source ../shared/find_pio.sh
 
 echo "🔨 Building firmware..."
-~/.platformio/penv/bin/pio run
+"$PIO" run -e pico
 
 echo ""
 echo "📋 Bereit zum Flashen!"

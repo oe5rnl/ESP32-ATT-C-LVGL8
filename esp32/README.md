@@ -30,23 +30,24 @@ LVGL 8 Steuerungsoberfläche für ESP32 CYD (Cheap Yellow Display) mit Touch-Dis
 
 ## Voraussetzungen
 
-- [PlatformIO](https://platformio.org/) (CLI oder VS Code Extension)
 - ESP32-2432S028 Board (CYD)
+- Git und PlatformIO, siehe [Neuen Rechner einrichten](../README.md#neuen-rechner-einrichten)
 
 ## Build & Flash
 
-```bash
-# Standard CYD (ILI9341)
-~/.platformio/penv/bin/pio run -t upload
+Im Ordner `esp32/`:
 
-# CYD2USB Variante (ST7789)
-~/.platformio/penv/bin/pio run -e cyd2usb -t upload
+```bash
+./upload.sh                        # Standard-CYD (ILI9341)
+./upload.sh cyd2usb                # CYD2USB (ST7789)
+
+# oder ohne Skript
+pio run -e cyd -t upload
+pio run -e cyd2usb -t upload
 
 # Seriellen Monitor öffnen
-~/.platformio/penv/bin/pio device monitor  -p /dev/ttyUSB0
+pio device monitor -p /dev/ttyUSB0
 ```
-
-> **Tipp:** Falls `pio: command not found` erscheint, verwende den vollen Pfad `~/.platformio/penv/bin/pio` oder installiere PlatformIO global.
 
 ## WiFi-Konfiguration
 

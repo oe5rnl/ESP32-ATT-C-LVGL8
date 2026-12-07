@@ -10,9 +10,9 @@ set -e
 ENV=toggle_gpio10_13
 MOUNT="/media/$USER/RPI-RP2"
 UF2=".pio/build/${ENV}/firmware.uf2"
-PIO="$HOME/.platformio/penv/bin/pio"
 
 cd "$(dirname "$0")"
+source ../shared/find_pio.sh
 
 echo "🔨 Building '${ENV}' (toggle_gpio10_13.cpp)..."
 "$PIO" run -e "$ENV"

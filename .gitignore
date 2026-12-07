@@ -6,6 +6,8 @@ build/
 *.so
 *.dylib
 *.exe
+# Mitgelieferter Windows-Flasher (install/flash-esp32.bat)
+!install/esptool/esptool.exe
 *.swp
 *.swo
 *~

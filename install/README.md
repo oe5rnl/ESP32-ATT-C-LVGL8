@@ -24,6 +24,9 @@ install/
 
 Der serielle Port wird automatisch erkannt.
 
+> **Achtung:** Dabei werden gespeicherte Einstellungen (WLAN, Presets, Set-Modus)
+> gelöscht. Die Datei passt nur zum Standard-CYD (ILI9341), nicht zum CYD2USB (ST7789).
+
 ### Hinweise
 - **Linux-Rechte:** Falls der Zugriff auf den USB-Port scheitert, den Benutzer
   einmalig zur Gruppe `dialout` hinzufügen und neu anmelden:
@@ -44,6 +47,8 @@ Der serielle Port wird automatisch erkannt.
 ---
 
 ## Für den Entwickler: Firmware-Dateien erzeugen
+
+PlatformIO einrichten: siehe [Neuen Rechner einrichten](../README.md#neuen-rechner-einrichten).
 
 `export.sh` baut beide Projekte mit PlatformIO und legt die auslieferbaren
 Dateien in `firmware/` ab:

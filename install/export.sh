@@ -24,13 +24,7 @@ find_tool() {
   return 1
 }
 
-PIO="$(find_tool pio || true)"
-if [ -z "$PIO" ]; then
-  echo "FEHLER: PlatformIO (pio) nicht gefunden."
-  echo "Installieren oder Pfad pruefen, z. B.:"
-  echo "  python3 -m pip install --user platformio"
-  exit 1
-fi
+source "$REPO_ROOT/shared/find_pio.sh"
 
 # esptool: bevorzugt das mitgelieferte Binary im install/esptool/-Ordner
 if [ -x "$SCRIPT_DIR/esptool/esptool" ]; then
@@ -43,22 +37,22 @@ if [ -z "$ESPTOOL" ]; then
   exit 1
 fi
 
-# boot_app0.bin im PlatformIO-Package-Verzeichnis suchen
-BOOT_APP0="$(find "$HOME/.platformio/packages" -path '*tools/partitions/boot_app0.bin' 2>/dev/null | head -n1)"
-if [ -z "$BOOT_APP0" ]; then
-  echo "FEHLER: boot_app0.bin nicht gefunden. Wurde das ESP32-Projekt schon einmal gebaut?"
-  exit 1
-fi
-
 echo "pio:       $PIO"
 echo "esptool:   $ESPTOOL"
-echo "boot_app0: $BOOT_APP0"
 echo
 
 mkdir -p "$OUT"
 
 echo "==> ESP32 bauen (env cyd)"
 ( cd "$ESP_DIR" && "$PIO" run -e cyd )
+
+# boot_app0.bin im PlatformIO-Package-Verzeichnis suchen
+# (erst nach dem Build: auf einem neuen Rechner laedt ihn der erste Build herunter)
+BOOT_APP0="$(find "$HOME/.platformio/packages" -path '*tools/partitions/boot_app0.bin' 2>/dev/null | head -n1)"
+if [ -z "$BOOT_APP0" ]; then
+  echo "FEHLER: boot_app0.bin nicht gefunden."
+  exit 1
+fi
 
 echo "==> ESP32 zu einer Datei zusammenfuehren (merge_bin)"
 "$ESPTOOL" --chip esp32 merge_bin -o "$OUT/firmware-merged.bin" \
