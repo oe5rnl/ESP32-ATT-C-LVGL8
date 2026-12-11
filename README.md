@@ -261,6 +261,26 @@ Nach dem Start erreichbar unter:
 - **Client-Modus:** `http://esp32-att.local` (oder die angezeigte IP)
 
 
+## Markdown-Dokumente als PDF
+
+Mit `markdown-to-pdf.sh` lassen sich alle Markdown-Dateien im Projekt in PDFs
+umwandeln. Die PDFs werden neben den jeweiligen `.md`-Dateien abgelegt.
+Dafür werden **Python 3** mit dem Modul **Markdown** und **Google Chrome**
+oder **Chromium** benötigt. Falls das Python-Modul fehlt, kann es unter
+Debian/Ubuntu mit `sudo apt install python3-markdown` installiert werden.
+Bereits vorhandene PDFs mit demselben Namen werden überschrieben.
+
+```bash
+./markdown-to-pdf.sh
+```
+
+Optional können einzelne Markdown-Dateien oder Verzeichnisse übergeben werden:
+
+```bash
+./markdown-to-pdf.sh ATT_135db.md docs/
+```
+
+
 ---
 
 ## Neuen Rechner einrichten
